@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍻 Генератор тостов</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        h1 span {
+            font-size: 1.5em;
+        }
+        
+        .toast-box {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 1.3em;
+            line-height: 1.6;
+            color: #2c3e50;
+            border: 2px dashed #dee2e6;
+            transition: all 0.3s ease;
+        }
+        
+        .toast-box:hover {
+            border-color: #764ba2;
+            background: #fff;
+        }
+        
+        .categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .category-btn {
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: #f1f3f5;
+            color: #495057;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .category-btn:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+        
+        .category-btn.active {
+            background: #764ba2;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .generate-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.3em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .generate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .footer {
+            text-align: center;
+            color: #868e96;
+            font-size: 0.9em;
+            padding-top: 20px;
+            border-top: 1px solid #dee2e6;
+        }
+        
+        .counter {
+            text-align: center;
+            color: #764ba2;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>
+            <span>🍷</span>
+            Генератор тостов
+            <span>🥂</span>
+        </h1>
+        
+        <!-- Поле для тоста -->
+        <div class="toast-box" id="toastDisplay">
+            Нажми кнопку "Наздоровье!" 🎉
+        </div>
+        
+        <!-- Категории тостов -->
+        <div class="categories">
+            <button class="category-btn active" onclick="selectCategory('all')">🍀 Все</button>
+            <button class="category-btn" onclick="selectCategory('love')">❤️ Любовь</button>
+            <button class="category-btn" onclick="selectCategory('health')">💪 Здоровье</button>
+            <button class="category-btn" onclick="selectCategory('funny')">😄 Прикольные</button>
+            <button class="category-btn" onclick="selectCategory('philosophy')">🤔 Философские</button>
+        </div>
+        
+        <!-- Кнопка генерации -->
+        <button class="generate-btn" onclick="generateToast()">
+            🥂 Наздоровье!
+        </button>
+        
+        <!-- Счетчик -->
+        <div class="counter" id="counter">
+            Произнесено тостов: 0
+        </div>
+        
+        <div class="footer">
+            Для настоящих компаний ✨
+        </div>
+    </div>
+
+    <script>
+        // Наша база тостов по категориям
+        const toasts = {
+            all: [
+                "За то, чтобы наши желания совпадали с нашими возможностями!",
+                "Выпьем за то, чтобы у нас всё было и нам за это ничего не было!",
+                "За нас! Хороших, разных, но классных!",
+                "Чтобы пилось только за столом, а не с горя!",
+                "За то, чтобы утром было стыдно только за вчерашние смс!",
+                "За то, чтобы кошелек был как моя совесть — всегда чистым!",
+                "Выпьем за то, чтобы жизнь кусала, но только шампанским!",
+                "За нас — красивых, умных и скромных. Особенно за скромных!",
+                "Чтобы всё, что мы теряем, возвращалось с процентами!",
+                "За то, чтобы пить только за то, что есть, а не за то, чего нет!"
+            ],
+            
+            love: [
+                "За любовь! Она как градусник — если не поднимается, значит, холодно!",
+                "Выпьем за тех, кто нас греет даже без градусника!",
+                "За то, чтобы любить и быть любимыми. А если нет — то хотя бы хорошо кормили!",
+                "За наших половинок! Пусть они будут у всех, даже у доллара!",
+                "За любовь с первого взгляда и до последнего вздоха!",
+                "Чтобы в сердце жила только любовь, а всё остальное пусть живет в почке!",
+                "За тех, кто ждет нас дома. И за тех, кто не ждет — им же хуже!",
+                "За настоящие чувства! Пусть они будут взаимными и негазированными!",
+                "Чтобы любить и быть любимыми. Как минимум до завтрашнего утра!",
+                "За любовь! Которая приходит не по расписанию и уезжает не по билетам!"
+            ],
+            
+            health: [
+                "За наше здоровье! Чтобы оно было как пенсия — маленьким, но регулярным!",
+                "Будем здоровы! Как огурцы в банке — в рассоле, но при деле!",
+                "За здоровье! Чтобы ничего не болело, а если болело — то только от смеха!",
+                "Выпьем за то, чтобы медицинская карта была похожа на паспорт — только с фотографией и без диагнозов!",
+                "За здоровье! Чтобы давление было только атмосферным!",
+                "Чтоб организм радовался, а не возмущался!",
+                "За здоровье! Пью до дна, потому что больному нужно много пить!",
+                "Чтобы холестерин танцевал, а не оседал!",
+                "За наше здоровье! Пусть оно будет крепче нашей памяти!",
+                "Чтоб зубы не болели, ноги не скрипели, а душа радовалась!"
+            ],
+            
+            funny: [
+                "Выпьем за то, чтобы утром было стыдно только за вчерашние танцы на столе!",
+                "За то, чтобы похмелье было только после праздников, а не после вчера!",
+                "Чтобы пить и не пьянеть! А если пьянеть, то красиво!",
+                "За нас! Пусть у нас всё будет, а нам за это ничего не будет!",
+                "Выпьем за то, чтобы в холодильнике было густо, а в голове пусто!",
+                "За то, чтобы наша печень была крепче нашей дружбы!",
+                "Чтобы деньги были как мужчины — только крупные и при деле!",
+                "За то, чтобы пить только на праздники! А праздники пусть будут каждый день!",
+                "Чтоб жить хорошо, а хорошо — еще лучше!",
+                "За то, чтобы утром голова болела только от счастья!"
+            ],
+            
+            philosophy: [
+                "Выпьем за то, что у нас есть! И за то, чего у нас нет — потому что если бы у нас было всё, нам бы нечего было желать!",
+                "За тех, кто в море! А мы на суше — нам и тут неплохо!",
+                "За то, чтобы каждый день был подарком, а не рассрочкой!",
+                "Выпьем за равновесие! Чтобы минусы были только в математике!",
+                "За то, чтобы наши ошибки нас чему-то учили, а не просто били по карману!",
+                "За мгновения! Которые становятся воспоминаниями и греют нас ночью!",
+                "За то, чтобы в конце пути не было стыдно за пройденное!",
+                "Выпьем за тех, кто умеет ждать! Они дождутся самого лучшего!",
+                "За то, чтобы наши проблемы боялись нас больше, чем мы их!",
+                "За жизнь! Которая как зебра — но мы научились кататься верхом!"
+            ]
+        };
+
+        let currentCategory = 'all';
+        let toastCount = 0;
+        
+        // Функция выбора категории
+        function selectCategory(category) {
+            currentCategory = category;
+            
+            // Обновляем активную кнопку
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Сразу генерируем тост из новой категории
+            generateToast();
+        }
+        
+        // Функция генерации тоста
+        function generateToast() {
+            const toastDisplay = document.getElementById('toastDisplay');
+            
+            // Выбираем массив тостов в зависимости от категории
+            let currentToasts;
+            if (currentCategory === 'all') {
+                // Собираем все тосты из всех категорий
+                currentToasts = [
+                    ...toasts.love,
+                    ...toasts.health,
+                    ...toasts.funny,
+                    ...toasts.philosophy
+                ];
+            } else {
+                currentToasts = toasts[currentCategory];
+            }
+            
+            // Выбираем случайный тост
+            const randomIndex = Math.floor(Math.random() * currentToasts.length);
+            const selectedToast = currentToasts[randomIndex];
+            
+            // Анимация появления
+            toastDisplay.style.opacity = '0';
+            setTimeout(() => {
+                toastDisplay.textContent = selectedToast;
+                toastDisplay.style.opacity = '1';
+            }, 200);
+            
+            // Увеличиваем счетчик
+            toastCount++;
+            document.getElementById('counter').textContent = `Произнесено тостов: ${toastCount}`;
+        }
+        
+        // Добавляем красивую анимацию при загрузке
+        window.onload = function() {
+            const toastBox = document.querySelector('.toast-box');
+            toastBox.style.transition = 'opacity 0.3s ease';
+        };
+    </script>
+</body>
+</html>
